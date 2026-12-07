@@ -1,0 +1,707 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fire Survey">
+<meta name="theme-color" content="#172b4d">
+<title>Fire Protection Site Survey</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172b4d;
+  margin: 0 auto;
+  padding: 12px;
+  max-width: 1100px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 10px 0 5px;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 18px 0 10px;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  margin: 8px 0 12px;
+}
+
+.total-box {
+  background: #172b4d;
+  color: white;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+
+.total-number {
+  font-size: 40px;
+  font-weight: bold;
+}
+
+.summary-grid, .tabs, .counter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.summary-card {
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.summary-count {
+  font-size: 26px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+button {
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 16px;
+  min-height: 46px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab {
+  background: #dce5ef;
+  color: #172b4d;
+  padding: 10px 3px;
+}
+
+.tab.active {
+  background: #172b4d;
+  color: white;
+}
+
+.counter {
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+.counter-name {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 6px 0;
+}
+
+.controls {
+  display: flex;
+  gap: 5px;
+}
+
+.plus {
+  background: #1769d2;
+  color: white;
+  flex: 1;
+}
+
+.minus {
+  background: #e2e8f0;
+  color: #172b4d;
+  width: 42px;
+}
+
+button:disabled {
+  opacity: 0.35;
+}
+
+.fe-counter {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.fe-counter .count {
+  font-size: 56px;
+}
+
+.fe-counter .controls {
+  max-width: 400px;
+  margin: auto;
+}
+
+.fe-counter button {
+  min-height: 65px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tool {
+  background: #dce5ef;
+  color: #172b4d;
+  padding: 12px 5px;
+}
+
+.primary {
+  background: #1769d2;
+  color: white;
+}
+
+.danger {
+  color: #b91c1c;
+}
+
+.hidden {
+  display: none;
+}
+
+.footer {
+  color: #64748b;
+  font-size: 12px;
+  padding: 16px 0;
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .counter-name {
+    font-size: 16px;
+  }
+
+  .counter {
+    padding: 14px;
+  }
+
+  .count {
+    font-size: 36px;
+  }
+
+  button {
+    min-height: 52px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Fire Protection Site Survey</h1>
+<div class="subtitle">
+  Fire Alarm | Sprinkler | Fire Extinguishers
+</div>
+
+<label for="site"><strong>Building / Site Name</strong></label>
+<input id="site" placeholder="Enter building name">
+
+<div class="total-box">
+  TOTAL ASSETS COUNTED
+  <div class="total-number" id="grandTotal">0</div>
+</div>
+
+<div class="summary-grid">
+  <div class="summary-card">
+    Fire Alarm
+    <div class="summary-count" id="faTotal">0</div>
+  </div>
+
+  <div class="summary-card">
+    Sprinkler
+    <div class="summary-count" id="spTotal">0</div>
+  </div>
+
+  <div class="summary-card">
+    Extinguishers
+    <div class="summary-count" id="feTotal">0</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="faTab"
+    onclick="showSection('fa')">Fire Alarm</button>
+
+  <button class="tab" id="spTab"
+    onclick="showSection('sp')">Sprinkler</button>
+
+  <button class="tab" id="feTab"
+    onclick="showSection('fe')">FE</button>
+</div>
+
+<section id="faSection">
+  <h2>Fire Alarm Devices</h2>
+  <div class="counter-grid" id="faGrid"></div>
+</section>
+
+<section id="spSection" class="hidden">
+  <h2>Fire Sprinkler Components</h2>
+  <div class="counter-grid" id="spGrid"></div>
+</section>
+
+<section id="feSection" class="hidden">
+  <h2>Fire Extinguishers</h2>
+
+  <div class="fe-counter">
+    <strong>Total Extinguishers</strong>
+    <div class="count" id="feCount">0</div>
+
+    <div class="controls">
+      <button class="minus" id="feMinus"
+        onclick="changeCount('fe', 0, -1)">−</button>
+
+      <button class="plus"
+        onclick="changeCount('fe', 0, 1)">+ Add</button>
+    </div>
+  </div>
+</section>
+
+<h2>Survey Notes</h2>
+<textarea id="notes" rows="3"
+  placeholder="Optional building or system notes..."></textarea>
+
+<div class="tools">
+
+  <button class="tool primary" onclick="copyResults()">
+    Copy Results
+  </button>
+
+  <button class="tool" onclick="exportCSV()">
+    Export to Excel
+  </button>
+
+  <button class="tool danger" onclick="resetCounts()">
+    Reset Counts
+  </button>
+
+  <button class="tool" onclick="newBuilding()">
+    New Building
+  </button>
+
+</div>
+
+<div class="footer" id="saveStatus">
+  Fire Protection Survey Tool
+</div>
+
+<script>
+
+const categories = {
+  fa: [
+    "Smoke Detectors",
+    "Heat Detectors",
+    "Duct Detectors",
+    "Pull Stations",
+    "Horn/Strobes",
+    "Strobes",
+    "Horns",
+    "Monitor Modules",
+    "Control Modules",
+    "Waterflow Switches",
+    "Tamper Switches",
+    "Smoke Dampers",
+    "Fire Alarm Panels",
+    "Remote Annunciators",
+    "Batteries",
+    "Other"
+  ],
+
+  sp: [
+    "Sprinkler Heads",
+    "Risers",
+    "Control Valves",
+    "Waterflow Switches",
+    "Tamper Switches",
+    "FDCs",
+    "Test & Drains",
+    "Fire Pumps",
+    "Backflow Preventers",
+    "Standpipes",
+    "Other"
+  ],
+
+  fe: [
+    "Fire Extinguishers"
+  ]
+};
+
+const storageKey = "fireSurveyAppV1";
+
+function emptySurvey() {
+  return {
+    site: "",
+    notes: "",
+    fa: categories.fa.map(() => 0),
+    sp: categories.sp.map(() => 0),
+    fe: [0]
+  };
+}
+
+let survey = emptySurvey();
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(storageKey)
+  );
+
+  if (
+    saved &&
+    Array.isArray(saved.fa) &&
+    saved.fa.length === categories.fa.length &&
+    Array.isArray(saved.sp) &&
+    saved.sp.length === categories.sp.length &&
+    Array.isArray(saved.fe) &&
+    saved.fe.length === 1
+  ) {
+    survey = saved;
+  }
+} catch (error) {
+  console.log("No saved survey found.");
+}
+
+function saveSurvey() {
+  try {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(survey)
+    );
+
+    document.getElementById("saveStatus").textContent =
+      "Survey saved on this device";
+  } catch (error) {
+    document.getElementById("saveStatus").textContent =
+      "Auto-save unavailable. Export your results.";
+  }
+}
+
+function sum(values) {
+  return values.reduce((a, b) => a + b, 0);
+}
+
+function createGrid(group) {
+  const grid = document.getElementById(group + "Grid");
+  grid.innerHTML = "";
+
+  categories[group].forEach(function(name, index) {
+
+    const card = document.createElement("div");
+    card.className = "counter";
+
+    const label = document.createElement("div");
+    label.className = "counter-name";
+    label.textContent = name;
+
+    const count = document.createElement("div");
+    count.className = "count";
+    count.id = group + "Count" + index;
+    count.textContent = survey[group][index];
+
+    const controls = document.createElement("div");
+    controls.className = "controls";
+
+    const minus = document.createElement("button");
+    minus.className = "minus";
+    minus.textContent = "−";
+    minus.id = group + "Minus" + index;
+
+    minus.onclick = function() {
+      changeCount(group, index, -1);
+    };
+
+    const plus = document.createElement("button");
+    plus.className = "plus";
+    plus.textContent = "+ Add";
+
+    plus.onclick = function() {
+      changeCount(group, index, 1);
+    };
+
+    controls.appendChild(minus);
+    controls.appendChild(plus);
+
+    card.appendChild(label);
+    card.appendChild(count);
+    card.appendChild(controls);
+
+    grid.appendChild(card);
+  });
+}
+
+function changeCount(group, index, amount) {
+
+  survey[group][index] = Math.max(
+    0,
+    survey[group][index] + amount
+  );
+
+  updateDisplay();
+  saveSurvey();
+}
+
+function updateDisplay() {
+
+  ["fa", "sp"].forEach(function(group) {
+
+    survey[group].forEach(function(value, index) {
+
+      document.getElementById(
+        group + "Count" + index
+      ).textContent = value;
+
+      document.getElementById(
+        group + "Minus" + index
+      ).disabled = value === 0;
+
+    });
+
+  });
+
+  document.getElementById("feCount").textContent =
+    survey.fe[0];
+
+  document.getElementById("feMinus").disabled =
+    survey.fe[0] === 0;
+
+  document.getElementById("faTotal").textContent =
+    sum(survey.fa);
+
+  document.getElementById("spTotal").textContent =
+    sum(survey.sp);
+
+  document.getElementById("feTotal").textContent =
+    sum(survey.fe);
+
+  document.getElementById("grandTotal").textContent =
+    sum(survey.fa) +
+    sum(survey.sp) +
+    sum(survey.fe);
+}
+
+function showSection(group) {
+
+  ["fa", "sp", "fe"].forEach(function(name) {
+
+    document.getElementById(
+      name + "Section"
+    ).classList.toggle("hidden", name !== group);
+
+    document.getElementById(
+      name + "Tab"
+    ).classList.toggle("active", name === group);
+
+  });
+}
+
+function makeReport() {
+
+  let report = "FIRE PROTECTION SITE SURVEY\n";
+  report += "Site: " + survey.site + "\n";
+  report += "Date: " + new Date().toLocaleDateString();
+  report += "\n\nFIRE ALARM\n";
+
+  categories.fa.forEach(function(name, i) {
+    report += name + ": " + survey.fa[i] + "\n";
+  });
+
+  report += "FA Total: " + sum(survey.fa);
+
+  report += "\n\nFIRE SPRINKLER\n";
+
+  categories.sp.forEach(function(name, i) {
+    report += name + ": " + survey.sp[i] + "\n";
+  });
+
+  report += "SP Total: " + sum(survey.sp);
+
+  report += "\n\nFIRE EXTINGUISHERS\n";
+  report += "Total FE: " + survey.fe[0];
+
+  report += "\n\nGRAND TOTAL: " +
+    (sum(survey.fa) + sum(survey.sp) + sum(survey.fe));
+
+  report += "\n\nNOTES:\n" + survey.notes;
+
+  return report;
+}
+
+async function copyResults() {
+
+  try {
+    await navigator.clipboard.writeText(makeReport());
+    alert("Survey results copied!");
+  } catch (error) {
+    prompt("Copy your survey results:", makeReport());
+  }
+}
+
+function exportCSV() {
+
+  const rows = [
+    ["Building", survey.site],
+    ["Date", new Date().toLocaleDateString()],
+    ["System", "Asset", "Quantity"]
+  ];
+
+  categories.fa.forEach(function(name, i) {
+    rows.push(["Fire Alarm", name, survey.fa[i]]);
+  });
+
+  rows.push(["Fire Alarm", "Subtotal", sum(survey.fa)]);
+
+  categories.sp.forEach(function(name, i) {
+    rows.push(["Sprinkler", name, survey.sp[i]]);
+  });
+
+  rows.push(["Sprinkler", "Subtotal", sum(survey.sp)]);
+
+  rows.push([
+    "Fire Extinguishers",
+    "Total FE",
+    survey.fe[0]
+  ]);
+
+  rows.push([
+    "All Systems",
+    "Grand Total",
+    sum(survey.fa) + sum(survey.sp) + sum(survey.fe)
+  ]);
+
+  rows.push(["Notes", survey.notes]);
+
+  const csv = rows.map(function(row) {
+    return row.map(function(value) {
+
+      let text = String(value);
+
+      if (
+        typeof value === "string" &&
+        /^[=+\-@\t\r\n]/.test(text)
+      ) {
+        text = "'" + text;
+      }
+
+      return '"' + text.replace(/"/g, '""') + '"';
+
+    }).join(",");
+  }).join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    (survey.site || "Fire-Survey")
+      .replace(/[^a-z0-9-_]+/gi, "_") + ".csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(function() {
+    URL.revokeObjectURL(url);
+  }, 2000);
+}
+
+function resetCounts() {
+
+  if (!confirm("Reset all device counts?")) return;
+
+  survey.fa = categories.fa.map(() => 0);
+  survey.sp = categories.sp.map(() => 0);
+  survey.fe = [0];
+
+  updateDisplay();
+  saveSurvey();
+}
+
+function newBuilding() {
+
+  if (!confirm(
+    "Start a new building? Export your current survey first."
+  )) return;
+
+  survey = emptySurvey();
+
+  document.getElementById("site").value = "";
+  document.getElementById("notes").value = "";
+
+  updateDisplay();
+  saveSurvey();
+  showSection("fa");
+
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("site").value = survey.site;
+document.getElementById("notes").value = survey.notes;
+
+document.getElementById("site").addEventListener(
+  "input",
+  function() {
+    survey.site = this.value;
+    saveSurvey();
+  }
+);
+
+document.getElementById("notes").addEventListener(
+  "input",
+  function() {
+    survey.notes = this.value;
+    saveSurvey();
+  }
+);
+
+createGrid("fa");
+createGrid("sp");
+updateDisplay();
+
+</script>
+
+</body>
+</html>
